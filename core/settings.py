@@ -43,7 +43,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    'users',
+    'users_app',
+    'reviews_app',
+    'orders_app',
+    'offers_app',
 ]
 
 MIDDLEWARE = [
