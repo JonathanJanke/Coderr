@@ -5,6 +5,7 @@ from offers_app.models import Offer, OfferDetail
 
 
 class OfferDetailSerializer(serializers.ModelSerializer):
+    """Serialize and validate offer detail data."""
     price = serializers.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -12,6 +13,7 @@ class OfferDetailSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
+        """Configure class metadata."""
         model = OfferDetail
         fields = [
             "id",
@@ -26,24 +28,29 @@ class OfferDetailSerializer(serializers.ModelSerializer):
 
 
 class OfferDetailSummarySerializer(serializers.ModelSerializer):
+    """Serialize and validate offer detail summary data."""
     url = serializers.SerializerMethodField()
 
     class Meta:
+        """Configure class metadata."""
         model = OfferDetail
         fields = ["id", "url"]
 
     def get_url(self, detail):
+        """Return a pagination URL."""
         request = self.context.get("request")
         path = f"/api/offerdetails/{detail.id}/"
         return request.build_absolute_uri(path) if request else path
 
 
 class OfferSerializer(serializers.ModelSerializer):
+    """Serialize and validate offer data."""
     details = OfferDetailSerializer(many=True)
     min_price = serializers.SerializerMethodField()
     min_delivery_time = serializers.SerializerMethodField()
 
     class Meta:
+        """Configure class metadata."""
         model = Offer
         fields = [
             "id",
@@ -67,18 +74,21 @@ class OfferSerializer(serializers.ModelSerializer):
         ]
 
     def get_min_price(self, offer):
+        """Return the minimum price for the offer."""
         return min(
             (detail.price for detail in offer.details.all()),
             default=None,
         )
 
     def get_min_delivery_time(self, offer):
+        """Return the minimum delivery time for the offer."""
         return min(
             (detail.delivery_time_in_days for detail in offer.details.all()),
             default=None,
         )
 
     def validate_details(self, details):
+        """Validate the supplied offer details."""
         expected_types = {choice for choice, _ in OfferDetail.OfferType.choices}
         supplied_types = [detail["offer_type"] for detail in details]
         supplied_type_set = set(supplied_types)
@@ -102,6 +112,7 @@ class OfferSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
+        """Create and return a new resource."""
         details = validated_data.pop("details")
         offer = Offer.objects.create(**validated_data)
         OfferDetail.objects.bulk_create(
@@ -111,6 +122,7 @@ class OfferSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
+        """Update and return the resource."""
         details = validated_data.pop("details", None)
 
         for field, value in validated_data.items():
@@ -133,12 +145,18 @@ class OfferSerializer(serializers.ModelSerializer):
 
 
 class OfferListSerializer(serializers.ModelSerializer):
+    """Serialize and validate offer list data."""
     details = OfferDetailSummarySerializer(many=True, read_only=True)
-    min_price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    min_price = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        coerce_to_string=False,
+    )
     min_delivery_time = serializers.IntegerField()
     user_details = serializers.SerializerMethodField()
 
     class Meta:
+        """Configure class metadata."""
         model = Offer
         fields = [
             "id",
@@ -155,6 +173,7 @@ class OfferListSerializer(serializers.ModelSerializer):
         ]
 
     def get_user_details(self, offer):
+        """Return details for the user in the request."""
         return {
             "first_name": offer.user.first_name,
             "last_name": offer.user.last_name,

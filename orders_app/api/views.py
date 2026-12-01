@@ -19,20 +19,24 @@ from .serializers import (
 
 
 class OrdersListView(APIView):
+    """Handle orders list API requests."""
     authentication_classes = [TokenAuthentication]
 
     def get_permissions(self):
+        """Return the permissions for the current action."""
         if self.request.method == "POST":
             return [IsAuthenticated(), IsCustomerUser()]
         return [IsAuthenticated()]
 
     def get(self, request):
+        """Handle a GET request."""
         orders = Order.objects.filter(
             Q(customer_user=request.user) | Q(business_user=request.user)
         )
         return Response(OrderSerializer(orders, many=True).data)
 
     def post(self, request):
+        """Handle a POST request."""
         request_serializer = OrderCreateSerializer(data=request.data)
         request_serializer.is_valid(raise_exception=True)
         detail = get_object_or_404(
@@ -57,10 +61,12 @@ class OrdersListView(APIView):
 
 
 class OrderDetailView(APIView):
+    """Handle order detail API requests."""
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated, IsOrderBusinessUser]
 
     def patch(self, request, id):
+        """Handle a PATCH request."""
         order = get_object_or_404(Order, id=id)
         self.check_object_permissions(request, order)
         serializer = OrderStatusSerializer(
@@ -74,12 +80,14 @@ class OrderDetailView(APIView):
 
 
 class OrderCountView(APIView):
+    """Handle order count API requests."""
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
     order_status = Order.Status.IN_PROGRESS
     response_key = "order_count"
 
     def get(self, request, business_user_id):
+        """Handle a GET request."""
         business_user = get_object_or_404(
             User,
             id=business_user_id,
@@ -93,5 +101,6 @@ class OrderCountView(APIView):
 
 
 class CompletedOrderCountView(OrderCountView):
+    """Handle completed order count API requests."""
     order_status = Order.Status.COMPLETED
     response_key = "completed_order_count"

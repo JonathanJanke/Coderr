@@ -4,6 +4,7 @@ from django.db import models
 
 
 class Review(models.Model):
+    """Represent an review."""
     business_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -22,6 +23,7 @@ class Review(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        """Configure class metadata."""
         ordering = ["-updated_at", "id"]
         constraints = [
             models.UniqueConstraint(
@@ -31,4 +33,5 @@ class Review(models.Model):
         ]
 
     def __str__(self):
+        """Return a string representation of the instance."""
         return f"{self.reviewer} -> {self.business_user}: {self.rating}"

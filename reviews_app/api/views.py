@@ -13,14 +13,17 @@ from .serializers import ReviewSerializer
 
 
 class ReviewsListView(APIView):
+    """Handle reviews list API requests."""
     authentication_classes = [TokenAuthentication]
 
     def get_permissions(self):
+        """Return the permissions for the current action."""
         if self.request.method == "POST":
             return [IsAuthenticated(), IsCustomerUser()]
         return [IsAuthenticated()]
 
     def get_queryset(self):
+        """Return the queryset for the current request."""
         queryset = Review.objects.select_related(
             "business_user",
             "reviewer",
@@ -53,6 +56,7 @@ class ReviewsListView(APIView):
         return queryset
 
     def get(self, request):
+        """Handle a GET request."""
         serializer = ReviewSerializer(
             self.get_queryset(),
             many=True,
@@ -61,6 +65,7 @@ class ReviewsListView(APIView):
         return Response(serializer.data)
 
     def post(self, request):
+        """Handle a POST request."""
         serializer = ReviewSerializer(
             data=request.data,
             context={"request": request},
@@ -74,13 +79,16 @@ class ReviewsListView(APIView):
 
 
 class ReviewDetailView(APIView):
+    """Handle review detail API requests."""
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated, IsReviewOwner]
 
     def get_object(self, id):
+        """Return the requested object."""
         return get_object_or_404(Review, id=id)
 
     def patch(self, request, id):
+        """Handle a PATCH request."""
         review = self.get_object(id)
         self.check_object_permissions(request, review)
         serializer = ReviewSerializer(
@@ -96,6 +104,7 @@ class ReviewDetailView(APIView):
         )
 
     def delete(self, request, id):
+        """Delete the requested resource."""
         review = self.get_object(id)
         self.check_object_permissions(request, review)
         review.delete()

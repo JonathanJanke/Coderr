@@ -3,6 +3,7 @@ from django.db import models
 
 
 class Offer(models.Model):
+    """Represent an offer."""
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -15,14 +16,18 @@ class Offer(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        """Configure class metadata."""
         ordering = ["-updated_at"]
 
     def __str__(self):
+        """Return a string representation of the instance."""
         return self.title
 
 
 class OfferDetail(models.Model):
+    """Represent offer detail."""
     class OfferType(models.TextChoices):
+        """Define valid offer type values."""
         BASIC = "basic", "Basic"
         STANDARD = "standard", "Standard"
         PREMIUM = "premium", "Premium"
@@ -43,6 +48,7 @@ class OfferDetail(models.Model):
     )
 
     class Meta:
+        """Configure class metadata."""
         ordering = ["price", "id"]
         constraints = [
             models.UniqueConstraint(
@@ -52,4 +58,5 @@ class OfferDetail(models.Model):
         ]
 
     def __str__(self):
+        """Return a string representation of the instance."""
         return f"{self.offer.title} - {self.get_offer_type_display()}"

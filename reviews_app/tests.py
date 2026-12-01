@@ -5,15 +5,18 @@ from users_app.models import User
 
 
 class ReviewAPITests(APITestCase):
+    """Test review api behavior."""
     reviews_url = "/api/reviews/"
 
     def setUp(self):
+        """Set up test fixtures."""
         self.business = self.create_user("business", "business")
         self.other_business = self.create_user("other-business", "business")
         self.customer = self.create_user("customer", "customer")
         self.other_customer = self.create_user("other-customer", "customer")
 
     def create_user(self, username, user_type):
+        """Create and return a user."""
         return User.objects.create_user(
             username=username,
             email=f"{username}@example.com",
@@ -22,6 +25,7 @@ class ReviewAPITests(APITestCase):
         )
 
     def create_review(self, reviewer=None, business=None, **overrides):
+        """Create and return a review for the authenticated user."""
         self.client.force_authenticate(user=reviewer or self.customer)
         data = {
             "business_user": (business or self.business).id,
@@ -32,6 +36,7 @@ class ReviewAPITests(APITestCase):
         return self.client.post(self.reviews_url, data, format="json")
 
     def test_customer_can_create_review(self):
+        """Verify that customer can create review."""
         response = self.create_review()
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -44,6 +49,7 @@ class ReviewAPITests(APITestCase):
         )
 
     def test_review_creation_requires_customer_authentication(self):
+        """Verify that review creation requires customer authentication."""
         unauthenticated_response = self.client.post(
             self.reviews_url,
             {"business_user": self.business.id, "rating": 4},
@@ -66,6 +72,7 @@ class ReviewAPITests(APITestCase):
         )
 
     def test_review_creation_validates_target_rating_and_duplicate(self):
+        """Verify that review creation validates target rating and duplicate."""
         wrong_target_response = self.create_review(business=self.customer)
         self.assertEqual(
             wrong_target_response.status_code,
@@ -88,11 +95,13 @@ class ReviewAPITests(APITestCase):
         )
 
     def test_review_list_requires_authentication(self):
+        """Verify that review list requires authentication."""
         response = self.client.get(self.reviews_url)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_authenticated_user_can_filter_and_order_reviews(self):
+        """Verify that authenticated user can filter and order reviews."""
         self.create_review(
             reviewer=self.customer,
             business=self.business,
@@ -131,6 +140,7 @@ class ReviewAPITests(APITestCase):
         self.assertEqual(ordered_response.data[0]["rating"], 5)
 
     def test_review_list_rejects_invalid_query_parameters(self):
+        """Verify that review list rejects invalid query parameters."""
         self.client.force_authenticate(user=self.customer)
 
         id_response = self.client.get(
@@ -149,6 +159,7 @@ class ReviewAPITests(APITestCase):
         )
 
     def test_reviewer_can_partially_update_review(self):
+        """Verify that reviewer can partially update review."""
         review = self.create_review().data
 
         response = self.client.patch(
@@ -184,6 +195,7 @@ class ReviewAPITests(APITestCase):
         )
 
     def test_non_reviewer_cannot_update_review(self):
+        """Verify that non reviewer cannot update review."""
         review = self.create_review().data
         self.client.force_authenticate(user=self.other_customer)
 
@@ -196,6 +208,7 @@ class ReviewAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_reviewer_can_delete_review(self):
+        """Verify that reviewer can delete review."""
         review = self.create_review().data
 
         response = self.client.delete(
@@ -205,6 +218,7 @@ class ReviewAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
     def test_non_reviewer_cannot_delete_review(self):
+        """Verify that non reviewer cannot delete review."""
         review = self.create_review().data
         self.client.force_authenticate(user=self.other_customer)
 
@@ -215,6 +229,7 @@ class ReviewAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_review_mutations_require_authentication(self):
+        """Verify that review mutations require authentication."""
         review = self.create_review().data
         self.client.force_authenticate(user=None)
 
@@ -237,6 +252,7 @@ class ReviewAPITests(APITestCase):
         )
 
     def test_review_mutations_return_404_for_unknown_id(self):
+        """Verify that review mutations return 404 for unknown id."""
         self.client.force_authenticate(user=self.customer)
 
         patch_response = self.client.patch(

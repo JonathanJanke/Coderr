@@ -4,7 +4,9 @@ from reviews_app.models import Review
 
 
 class ReviewSerializer(serializers.ModelSerializer):
+    """Serialize and validate review data."""
     class Meta:
+        """Configure class metadata."""
         model = Review
         fields = [
             "id",
@@ -18,6 +20,7 @@ class ReviewSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "reviewer", "created_at", "updated_at"]
 
     def validate_business_user(self, business_user):
+        """Validate that the user is a business user."""
         if business_user.type != "business":
             raise serializers.ValidationError(
                 "Reviews can only target business users."
@@ -25,6 +28,7 @@ class ReviewSerializer(serializers.ModelSerializer):
         return business_user
 
     def validate(self, attrs):
+        """Validate the supplied data."""
         if self.instance is not None:
             supported_fields = {"rating", "description"}
             supplied_fields = set(self.initial_data)

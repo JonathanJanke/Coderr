@@ -21,20 +21,24 @@ from .serializers import (
 
 
 class OfferPagination(PageNumberPagination):
+    """Paginate offer results."""
     page_size = 10
     page_size_query_param = "page_size"
     max_page_size = 100
 
 
 class OffersListView(APIView):
+    """Handle offers list API requests."""
     authentication_classes = [TokenAuthentication]
 
     def get_permissions(self):
+        """Return the permissions for the current action."""
         if self.request.method == "POST":
             return [IsAuthenticated(), IsBusinessUser()]
         return [AllowAny()]
 
     def get_queryset(self):
+        """Return the queryset for the current request."""
         queryset = (
             Offer.objects.select_related("user")
             .prefetch_related("details")
@@ -90,6 +94,7 @@ class OffersListView(APIView):
         return queryset
 
     def get(self, request):
+        """Handle a GET request."""
         paginator = OfferPagination()
         page = paginator.paginate_queryset(self.get_queryset(), request)
         serializer = OfferListSerializer(
@@ -100,6 +105,7 @@ class OffersListView(APIView):
         return paginator.get_paginated_response(serializer.data)
 
     def post(self, request):
+        """Handle a POST request."""
         serializer = OfferSerializer(
             data=request.data,
             context={"request": request},
@@ -113,27 +119,32 @@ class OffersListView(APIView):
 
 
 class OfferDetailView(APIView):
+    """Handle offer detail API requests."""
     authentication_classes = [TokenAuthentication]
 
     def get_permissions(self):
+        """Return the permissions for the current action."""
         permissions = [IsAuthenticated()]
         if self.request.method in {"PATCH", "DELETE"}:
             permissions.append(IsOfferOwner())
         return permissions
 
     def get_object(self, id):
+        """Return the requested object."""
         return get_object_or_404(
             Offer.objects.select_related("user").prefetch_related("details"),
             id=id,
         )
 
     def get(self, request, id):
+        """Handle a GET request."""
         offer = self.get_object(id)
         return Response(
             OfferSerializer(offer, context={"request": request}).data
         )
 
     def patch(self, request, id):
+        """Handle a PATCH request."""
         offer = self.get_object(id)
         self.check_object_permissions(request, offer)
         serializer = OfferSerializer(
@@ -150,6 +161,7 @@ class OfferDetailView(APIView):
         )
 
     def delete(self, request, id):
+        """Delete the requested resource."""
         offer = self.get_object(id)
         self.check_object_permissions(request, offer)
         offer.delete()
@@ -157,10 +169,12 @@ class OfferDetailView(APIView):
 
 
 class OfferDetailItemView(APIView):
+    """Handle offer detail item API requests."""
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request, id):
+        """Handle a GET request."""
         detail = get_object_or_404(
             OfferDetail.objects.select_related("offer"),
             id=id,

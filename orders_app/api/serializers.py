@@ -4,6 +4,7 @@ from orders_app.models import Order
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    """Serialize and validate order data."""
     price = serializers.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -11,6 +12,7 @@ class OrderSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
+        """Configure class metadata."""
         model = Order
         fields = [
             "id",
@@ -29,15 +31,19 @@ class OrderSerializer(serializers.ModelSerializer):
 
 
 class OrderCreateSerializer(serializers.Serializer):
+    """Serialize and validate order create data."""
     offer_detail_id = serializers.IntegerField()
 
 
 class OrderStatusSerializer(serializers.ModelSerializer):
+    """Serialize and validate order status data."""
     class Meta:
+        """Configure class metadata."""
         model = Order
         fields = ["status"]
 
     def validate(self, attrs):
+        """Validate the supplied data."""
         if "status" not in self.initial_data:
             raise serializers.ValidationError(
                 {"status": "This field is required."}

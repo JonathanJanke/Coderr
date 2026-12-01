@@ -12,9 +12,11 @@ from django.contrib.auth import authenticate
 
 class RegistrationView(APIView):
 
+    """Handle registration API requests."""
     permission_classes = [AllowAny]
 
     def post(self, request):
+        """Handle a POST request."""
         serializer = UserRegistrationSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -22,9 +24,11 @@ class RegistrationView(APIView):
         return Response(serializer.get_response(user), status=status.HTTP_201_CREATED)
 
 class LoginView(APIView):
+    """Handle login API requests."""
     permission_classes = [AllowAny]
 
     def post(self, request):
+        """Handle a POST request."""
         serializer = UserLoginSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

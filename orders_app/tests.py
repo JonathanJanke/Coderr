@@ -6,9 +6,11 @@ from users_app.models import User
 
 
 class OrderAPITests(APITestCase):
+    """Test order api behavior."""
     orders_url = "/api/orders/"
 
     def setUp(self):
+        """Set up test fixtures."""
         self.business = self.create_user("business", "business")
         self.other_business = self.create_user("other-business", "business")
         self.customer = self.create_user("customer", "customer")
@@ -29,6 +31,7 @@ class OrderAPITests(APITestCase):
         )
 
     def create_user(self, username, user_type):
+        """Create and return a user."""
         return User.objects.create_user(
             username=username,
             email=f"{username}@example.com",
@@ -37,6 +40,7 @@ class OrderAPITests(APITestCase):
         )
 
     def create_order(self, customer=None):
+        """Create and return an order for the authenticated user."""
         self.client.force_authenticate(user=customer or self.customer)
         return self.client.post(
             self.orders_url,
@@ -45,6 +49,7 @@ class OrderAPITests(APITestCase):
         )
 
     def test_customer_can_create_order_from_offer_detail(self):
+        """Verify that customer can create order from offer detail."""
         response = self.create_order()
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -62,6 +67,7 @@ class OrderAPITests(APITestCase):
         self.assertEqual(response.data["status"], "in_progress")
 
     def test_order_creation_requires_authentication(self):
+        """Verify that order creation requires authentication."""
         response = self.client.post(
             self.orders_url,
             {"offer_detail_id": self.detail.id},
@@ -71,6 +77,7 @@ class OrderAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_business_user_cannot_create_order(self):
+        """Verify that business user cannot create order."""
         self.client.force_authenticate(user=self.business)
 
         response = self.client.post(
@@ -82,6 +89,7 @@ class OrderAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_order_creation_requires_existing_offer_detail_id(self):
+        """Verify that order creation requires existing offer detail id."""
         self.client.force_authenticate(user=self.customer)
 
         missing_response = self.client.post(self.orders_url, {}, format="json")
@@ -102,6 +110,7 @@ class OrderAPITests(APITestCase):
         )
 
     def test_authenticated_user_only_sees_related_orders(self):
+        """Verify that authenticated user only sees related orders."""
         own_order = self.create_order().data
         self.create_order(customer=self.other_customer)
         self.client.force_authenticate(user=self.customer)
@@ -115,6 +124,7 @@ class OrderAPITests(APITestCase):
         self.assertEqual(len(business_response.data), 2)
 
     def test_unrelated_business_user_sees_no_orders(self):
+        """Verify that unrelated business user sees no orders."""
         self.create_order()
         self.client.force_authenticate(user=self.other_business)
 
@@ -124,11 +134,13 @@ class OrderAPITests(APITestCase):
         self.assertEqual(response.data, [])
 
     def test_order_list_requires_authentication(self):
+        """Verify that order list requires authentication."""
         response = self.client.get(self.orders_url)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_related_business_user_can_update_only_status(self):
+        """Verify that related business user can update only status."""
         order = self.create_order().data
         self.client.force_authenticate(user=self.business)
 
@@ -171,6 +183,7 @@ class OrderAPITests(APITestCase):
         )
 
     def test_non_related_user_cannot_update_order(self):
+        """Verify that non related user cannot update order."""
         order = self.create_order().data
 
         for user in (self.customer, self.other_business):
@@ -187,6 +200,7 @@ class OrderAPITests(APITestCase):
                 )
 
     def test_order_update_requires_authentication_and_existing_order(self):
+        """Verify that order update requires authentication and existing order."""
         order = self.create_order().data
         self.client.force_authenticate(user=None)
 
@@ -212,6 +226,7 @@ class OrderAPITests(APITestCase):
         )
 
     def test_business_order_counts_only_requested_status(self):
+        """Verify that business order counts only requested status."""
         active_order = self.create_order().data
         self.create_order(customer=self.other_customer)
         self.client.force_authenticate(user=self.business)
@@ -237,6 +252,7 @@ class OrderAPITests(APITestCase):
         )
 
     def test_order_count_requires_authentication_and_business_user(self):
+        """Verify that order count requires authentication and business user."""
         unauthenticated_response = self.client.get(
             f"/api/order-count/{self.business.id}/"
         )

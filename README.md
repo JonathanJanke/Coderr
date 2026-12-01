@@ -32,6 +32,7 @@ Coderr/
 |-- offers_app/    # Offers and basic/standard/premium offer details
 |-- orders_app/    # Customer orders and order status counts
 |-- reviews_app/   # Customer reviews of business users
+|-- profile_app/   # User profile data and role-specific profile lists
 `-- manage.py
 ```
 
@@ -57,7 +58,6 @@ source env/bin/activate
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pip install python-dotenv
 ```
 
 `python-dotenv` is required because the Django settings load configuration from
@@ -86,6 +86,19 @@ python manage.py runserver
 ```
 
 The API is available at `http://127.0.0.1:8000/api/`.
+
+### Profiles
+
+Profile data is stored in `profile_app` and linked one-to-one with each user.
+Existing users receive profiles during migration, and newly registered users
+receive one automatically.
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/profile/{user_id}/` | Authenticated | Retrieve a complete profile |
+| `PATCH` | `/api/profile/{user_id}/` | Profile owner | Update profile fields |
+| `GET` | `/api/profiles/business/` | Authenticated | List business profiles |
+| `GET` | `/api/profiles/customer/` | Authenticated | List customer profiles |
 
 ## Authentication
 
@@ -235,6 +248,12 @@ Create a review:
 
 Ratings must be between 1 and 5. A customer can review each business user only
 once.
+
+### Platform statistics
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/base-info/` | Public | Return aggregate platform counts and average rating |
 
 ## Running Tests
 

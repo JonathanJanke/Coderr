@@ -5,7 +5,9 @@ from offers_app.models import OfferDetail
 
 
 class Order(models.Model):
+    """Represent an order."""
     class Status(models.TextChoices):
+        """Define valid status values."""
         IN_PROGRESS = "in_progress", "In Progress"
         COMPLETED = "completed", "Completed"
         CANCELLED = "cancelled", "Cancelled"
@@ -44,7 +46,9 @@ class Order(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        """Configure class metadata."""
         ordering = ["-created_at", "id"]
 
     def __str__(self):
+        """Return a string representation of the instance."""
         return f"{self.title} ({self.get_status_display()})"
